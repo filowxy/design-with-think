@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Outputs produced when the skill is run against this folder during development.
+# In real projects these live in the user's project root, not in the skill folder.
+/reports/
+/DESIGN.md
+
+# Playwright / test artifacts
+test-results/
+.playwright/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

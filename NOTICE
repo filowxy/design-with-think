@@ -1,0 +1,16 @@
+NOTICE
+
+This product includes ideas adapted from the following sources:
+
+* impeccable by Paul Bakaus (github.com/pbakaus/impeccable)
+  - the refuse list of visual patterns (in its machine-checkable subset, enforced by scripts/check_page.py)
+  - the copy principle that controls name their action
+
+* design-analysis (LobeHub community skills)
+  - cited as a counter-example for taste words and mood words in design reasoning
+
+The above are acknowledged as inspiration for individual rules. The process
+contract itself — walkthrough, reason tracing, teardown grading, the borrowing
+loop and the DESIGN.md output split — is original to this project.
+
+Licensed under the Apache License, Version 2.0.

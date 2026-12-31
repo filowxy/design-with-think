@@ -1,0 +1,10 @@
+# Runtime dependencies for scripts/
+# Install with:  python -m pip install -r requirements.txt
+
+# Pixel measurement for `measure.py colors|text|radius`
+Pillow>=10.0
+
+# Browser engine for `measure.py page` and `check_page.py`.
+# After installing this package, download the browser once:
+#   python -m playwright install chromium
+playwright>=1.40
