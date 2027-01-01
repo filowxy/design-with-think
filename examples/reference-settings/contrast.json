@@ -1,1 +1,1 @@
-{"level": 2, "method": "WCAG 相对亮度", "pairs": [{"fg": "#33c192", "bg": "#ffffff", "contrast": 2.29, "text_AA_4.5": false, "text_AAA_7": false, "nontext_3": false}]}
+{"level": 2, "method": "WCAG relative luminance", "pairs": [{"fg": "#33c192", "bg": "#ffffff", "contrast": 2.29, "text_AA_4.5": false, "text_AAA_7": false, "nontext_3": false}]}

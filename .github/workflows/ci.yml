@@ -26,7 +26,10 @@ jobs:
         run: python -m py_compile scripts/measure.py scripts/lint_tables.py scripts/check_page.py
 
       - name: Lint the bundled teardown table
-        run: python scripts/lint_tables.py "examples/reference-settings/拆解表.md"
+        run: python scripts/lint_tables.py "examples/reference-settings/teardown-table.md"
+
+      - name: Audit gate passes the bundled audit fixture (exit 0)
+        run: python scripts/lint_tables.py examples/audit-report-min.md --audit
 
       - name: Measurement reproduces the committed reference values
         run: |

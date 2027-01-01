@@ -1,16 +1,16 @@
-# 度量契约（scripts/measure.py）
+# Measurement contract (scripts/measure.py)
 
-本文件只写每个子命令量什么、怎么量、误差范围、失效条件。使用哲学与条文在 SKILL.md。
+This file covers only what each subcommand measures, how, its error range and when it fails. Usage philosophy and clauses live in SKILL.md.
 
-坐标以图像左上为原点，单位像素。所有输出为 JSON，`level` 字段为脚本自报的来源等级（1=计算样式，2=脚本量像素），表里的等级词按 SKILL.md 2.10 写。
+Coordinates use the image's top-left as origin, in pixels. All output is JSON, and the `level` field reports the script's own source grade (1 = computed style, 2 = pixels measured by script); the grade word in a table follows SKILL.md 2.10.
 
-| 子命令 | 量什么 | 方法 | 等级 | 误差与失效条件 |
+| Subcommand | Measures | Method | Level | Error and failure conditions |
 |---|---|---|---|---|
-| `colors IMG x,y,w,h [...]` | 框内底色、离底色最远的像素（文字色）、两者对比度 | 底色=框内像素众数；文字色=离底色亮度最远的像素 | 2 | 框内有渐变或图片时众数无意义；框内两种文字色时取离底色更远的一种 |
-| `colors IMG --dominant N` | 全图主色与面积占比 | 缩到 400px 宽后量化 N 色 | 2 | 面积占比是缩小图的，只作相对比较 |
-| `text IMG x,y,w,h [...]` | 笔画高、墨迹宽、上下左右边界 | 与底色亮度差大于 thr 的像素算笔画，扫行列 | 2 | thr 默认 0.08；框内有两种颜色文字时取并集；量的是笔画不是字号 |
-| `radius IMG x,y,w,h [...]` | 圆角半径 | 中心区众数为填充色，从框顶边向下逐行找最左同色像素，顶三行内缩的中位数 | 2 | 按圆弧模型读数：连续曲率（squircle、超椭圆）低估约一半；元素带阴影或与底色差小于 tol 时失效；框顶边不在 y 处时结果无意义 |
-| `contrast "#a" "#b" ...` | WCAG 对比度、AA/AAA/非文本判定 | 相对亮度公式 | 2 | 无 |
-| `page URL [--selector s] [--vars] [--out dir]` | 计算样式摘要、框坐标、根变量表、截图 | Chromium 1440×900，load 后 1.5s | 1 | 登录墙、反爬、字体未加载时值偏；`--vars` 只读同源样式表的 :root 规则 |
+| `colors IMG x,y,w,h [...]` | Box background, the pixel farthest from it in luminance (text color), their contrast | Background = box pixel mode; text color = the pixel farthest from the background in luminance | 2 | A gradient or an image inside the box makes the mode meaningless; with two text colors in one box the farther one wins |
+| `colors IMG --dominant N` | Whole-image colors and area share | Resized to 400 px wide, quantized to N colors | 2 | Shares come from the downscaled image, so use them for relative comparison only |
+| `text IMG x,y,w,h [...]` | Stroke height, ink width, top/bottom/left/right bounds | Pixels differing from the background by more than `thr` count as ink; rows and columns are scanned | 2 | `thr` defaults to 0.08; two text colors in one box are unioned; this measures strokes, not font size |
+| `radius IMG x,y,w,h [...]` | Corner radius | Fill = mode of the centre area; scan rows down from the top edge for the leftmost same-color pixel; median inset over the top three rows | 2 | An arc-model reading: continuous-curvature corners (squircle, superellipse) are underestimated by roughly half; fails when the element has a shadow or sits within `tol` of the background; meaningless when the box's top edge is not the element's edge |
+| `contrast "#a" "#b" ...` | WCAG contrast plus AA/AAA/non-text verdicts | Relative luminance formula | 2 | None |
+| `page URL [--selector s] [--vars] [--out dir]` | Computed-style summary, box coordinates, root variable table, screenshot | Chromium 1440x900, 1.5 s after load | 1 | Login walls, anti-bot pages and unloaded fonts skew the values; `--vars` reads `:root` rules from same-origin stylesheets only |
 
-字号不由本脚本给出。笔画高折算字号是三等估算，表里必须标"估"。
+Font size is not reported by this script. Converting stroke height to a font size is a grade-three estimate and must be marked "estimated" in the table.

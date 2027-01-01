@@ -1,14 +1,16 @@
-# 借鉴所得
+# What borrowing has taught
 
-来源三类：参照物拆解、用户评审、外部 skill。置信分三档：实测=我方页面跑过度量或交互测试；查证=有外部出处未实测；推测=只有一次观察。本表是知识库不是候选条文：决定时按适用范围引用并写来源与置信，推测档不作依据；SKILL.md 只收流程契约，用户点名要升的才升。
+Sources come in three kinds: a reference teardown, a user review, an external skill. Confidence comes in three grades: measured = we ran measurement or an interaction test on our own page; verified = an external source exists but nothing was measured here; speculative = a single observation. This table is a knowledge base, not a pool of candidate clauses: cite an entry by its scope when deciding, write the source and confidence at the point of citation, and never use a speculative entry as a basis. SKILL.md holds process contracts only; an entry is promoted only when the user names it for promotion.
 
-| 做法 | 来源 | 适用范围 | 置信 | 出处 |
+| Practice | Source | Scope | Confidence | Origin |
 |---|---|---|---|---|
-| 每个分组一张卡片，标题在卡片上方，卡片之间露底色；不装进一张大容器用分隔线切，不卡片套卡片 | 设置页参照拆解（examples/reference-settings） | 分组型设置页、表单页 | 实测（V9 两方案同构，检查器零违规） | impeccable craft-floor.md "nested cards are always wrong" |
-| 深色主题中性色饱和度不超过浅色的一半，强调色降 10% 至 30%；不只反转明度 | 项目评审：色调没有配合深浅 | 所有带深浅两套的主题 | 实测（八组合对比度达标；深色中性色落在 3% 至 4%） | 深色配色指南三篇（beflagrant.com、brainy.ink、hexcolorpro.pages.dev） |
-| 动作词一产品一效果：还原=取值回改动前，撤销=取消已执行动作，撤回=收回已发内容，重置=回出厂；还原按钮只在当前值≠改动前值时出现，计数=可见还原按钮数 | 项目评审：已经还原了还是说撤回 | 所有带撤销或还原动作的界面 | 实测（六步状态测试） | impeccable craft-floor.md Copy 条；"还原"用词据记忆取自 Windows 与 iOS 系统设置，未复核 |
-| 还原类按钮的显示条件按"当前值≠改动前值"算，不按"改过"算 | 同上 | 同上 | 实测 | 同上 |
-| 禁用项子集：文字渐变、单侧色条、零偏移光晕阴影、emoji 当图标 | impeccable craft-floor.md Refuse 清单 | 所有页面 | 查证（check_page C9 可机检） | impeccable |
-| 眉题（标题上方的小标签）、等尺寸图标加标题加文字的卡片网格当页面骨架、英雄指标模板、章节序号 | impeccable craft-floor.md Refuse 清单 | 营销页、落地页 | 推测（未实测，未进 check_page） | impeccable |
+| One card per group, the title above the card, background showing between cards; do not pack rows into one big container split by dividers, and do not nest cards in cards | settings-page reference teardown (examples/reference-settings) | grouped settings pages, form pages | measured (two structurally identical options in V9, checker reported no violations) | impeccable craft-floor.md, "nested cards are always wrong" |
+| Dark-theme neutrals keep at most half the saturation of the light theme, and the accent drops 10% to 30%; do not simply invert lightness | project review: the light and dark palettes did not belong together | every theme pair | measured (eight contrast pairs pass; dark neutrals land at 3% to 4%) | three dark-palette guides (beflagrant.com, brainy.ink, hexcolorpro.pages.dev) |
+| One action word per effect, product-wide: revert = put the value back to what it was before the edit, undo = cancel an action already executed, withdraw = pull back content already sent, reset = back to factory. A revert button appears only when the current value differs from the pre-edit value; the count equals visible revert buttons | project review: the value was already reverted but the copy said withdrawn | every interface with undo or revert | measured (six-step state test) | impeccable craft-floor.md copy rule; the "revert" wording recalled from Windows and iOS settings, not re-verified |
+| A revert-type button's visibility is computed from "current value differs from the pre-edit value", not from "was edited" | same as above | same as above | measured | same as above |
+| Refuse subset: gradient text, one-sided color bar, zero-offset glow shadow, emoji as an icon | impeccable craft-floor.md refuse list | every page | verified (check_page C9 machine-checks it) | impeccable |
+| Eyebrow label above a title, an equal-sized card grid of icon + title + text as the page skeleton, hero metric templates, section numbering | impeccable craft-floor.md refuse list | marketing pages, landing pages | speculative (not measured, not in check_page) | impeccable |
+| Take the viewport class from the minimum window size and breakpoints in the code, never invent a fixed size | the pristem UI audit used 1024x683 while the code says 760x560 / 720x520 (pristem-desktop/shell/src/main.rs:463-464, 577-578) | desktop shells and native windows | verified | that audit |
+| Enter-to-submit and global shortcuts must check the IME composition state first (isComposing) | the pristem audit did not cover it; AiComposer.tsx:209 has no check, while App.tsx:3413 checks it for one global command only | interfaces with text fields and Chinese-language users | verified (provable from source, not measured) | that audit |
 
-加入条目的条件：有来源、有适用范围、写明置信。
+An entry is added only when it has a source, a scope and a stated confidence.

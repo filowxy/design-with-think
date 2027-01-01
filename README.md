@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/filowxy/design-with-think/actions/workflows/ci.yml/badge.svg)](https://github.com/filowxy/design-with-think/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.0-informational.svg)](CHANGELOG.md)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![GitHub stars](https://img.shields.io/github/stars/filowxy/design-with-think?style=flat)](https://github.com/filowxy/design-with-think/stargazers)
 
@@ -16,7 +16,7 @@ An [Agent Skill](https://agentskills.io) for coding agents. It turns "make me a 
 
 </div>
 
-> **Language note.** The normative contract is [`SKILL.md`](SKILL.md), written in Chinese. [`SKILL.en.md`](SKILL.en.md) is a clause-aligned English translation (the Chinese text prevails), and the scripts parse the Chinese table vocabulary. This README is in English.
+> **Language note.** The contract is English-only: `SKILL.md`, `references/`, `examples/` and the scripts share one vocabulary, and the scripts parse the English table headers.
 
 ---
 
@@ -30,7 +30,7 @@ Agents produce interfaces that *look* finished while deciding nothing. Every spa
 - **Every decision keeps its receipt.** Each element gets a one-line reason that points at the core sentence, a verbatim principle, or a walkthrough step. "Common practice", "best practice", and "mainstream products do this" are rejected as no-reason by rule.
 - **References are measured, not admired.** Given a screenshot, the skill tears it down one row per element, with box coordinates and measured color / stroke / radius / contrast values. Every value carries an evidence grade — computed, measured, or estimated — and estimates may never impersonate measurements.
 - **Adoption is a closed loop.** Anything adopted from a reference must land in the decision list tagged with that reference, then be re-measured on your own render. "Adopted" but not implemented is judged invalid.
-- **Design state lives in files.** Scales, colors, decisions, adaptation and the alternate track live in the project's `DESIGN.md`; process tables live in `reports/`; the chat stays short.
+- **Design state lives in files.** `DESIGN.md` is the project's living design language — how its parts are named and which values those names resolve to; it is refreshed through impeccable's `document` command rather than treated as a benchmark. The task-scoped artifacts (walkthrough, teardown, decision list, adaptation, alternate track) live under `reports/`, and the chat stays short.
 - **A deterministic gate backs the prose.** Three scripts measure references, lint the required tables, and machine-check the rendered page. A page deliverable is not done until the checker exits `0`.
 
 ### What changes in the workflow
@@ -44,7 +44,7 @@ Agents produce interfaces that *look* finished while deciding nothing. Every spa
 | Reference screenshot | Eyeballed and copied | Box coordinates, measured values, evidence grade, per-row adopt / no / ask |
 | A borrowed idea | Maybe appears | Adopt → decision row → re-measure your own render |
 | Design review | Taste opinions | Rebuild a reason for every element; reason-less elements get delete / redesign / ask |
-| Where decisions live | Scattered in chat | `DESIGN.md` (state) + `reports/` (process tables) |
+| Where decisions live | Scattered in chat | `reports/` (task artifacts) + the project's `DESIGN.md` (design language) |
 | Definition of done | It renders | `check_page.py` exits `0` |
 
 ## How it works
@@ -81,18 +81,19 @@ flowchart TD
 
 | Section | Produces |
 |---|---|
-| 0 Definitions | The shared vocabulary: core sentence, principles, walkthrough, reason, evidence grades, corner/concentric formulas, control semantics, color roles, `DESIGN.md` |
-| 1 General rules | Clause ordering, independent review lines, read `DESIGN.md` first, output discipline |
+| 0 Definitions | The shared vocabulary: core sentence, principles, walkthrough, reason, evidence grades, pending items, design-language update items, corner/concentric formulas, control semantics, color roles |
+| 1 General rules | Clause ordering, independent review lines, machine-check degradation, reading `DESIGN.md` without treating it as a ruler, the audit deliverable gate, output discipline |
 | 2 Establish | Core sentence (0.5), verbatim principles table (0.6), walkthrough + check line (0.7) |
 | 2.5 Reference teardown | Six-column measured table, three evidence grades, box coordinates, dispositions, the borrowing loop |
 | 3 Decide | One reason per element; banned-basis hit → rewrite once → delete |
 | 4 Derive | Hierarchy, feedback, motion, copy, corners and concentric radii, control/value binding, neutral-color derivation, lightness table, contrast floors, type scale, adaptation, alternate track |
-| 5 Output | `DESIGN.md` + `reports/` + a minimal chat reply; the page gate |
+| 5 Output | Task artifacts under `reports/`, design language in `DESIGN.md`, a minimal chat reply; the page gate |
+| 6 Handoff | Ownership split with audit-type skills (`impeccable`), the three document commands (`init`, `extract`, `document`) with triggers, inputs and outputs, call order, handover artifacts, and a precedence ladder where product facts beat any document |
 
 ### Where output goes
 
-- **`<project>/DESIGN.md`** — the only home of design state, with five fixed sections: scales · color · decision list · adaptation · alternate track. Current decisions and reasons only; no dates, changelogs or deleted elements.
-- **`<project>/reports/`** — walkthrough/check lines, teardown tables, side-by-side measurement comparisons, review tables, and raw script JSON.
+- **`<project>/DESIGN.md`** — the project's living design language: the term table (term, definition, where it applies), the value sets those terms resolve to (spacing, type, the six color roles per theme in HSL), and `Map:` lines pointing at files where values really live. It is a language, not a yardstick: the skill reads it for names and values, records deviations as update items, and hands it to `document` to be rewritten. No version anchors, no `[D-n]` ids, no line-number citations; it keeps whatever canonical format the project (or impeccable) already writes.
+- **`<project>/reports/`** — task artifacts: walkthrough and check line, teardown table, side-by-side measurement comparison, decision list, adaptation decisions, alternate track, review table, the audit report, and raw script JSON.
 - **The chat** — only the core sentence, the check line, a one-line-per-item change summary, the artifact, and at most one confirmation question. Process tables are never pasted into the conversation.
 
 ## Install
@@ -150,8 +151,12 @@ export PW_CHANNEL=chrome      # or: msedge
 
 ```bash
 # The bundled teardown table lints clean:
-python scripts/lint_tables.py "examples/reference-settings/拆解表.md"
-# → ... 扫描 9 行，无违规   (exit 0)
+python scripts/lint_tables.py "examples/reference-settings/teardown-table.md"
+# → ...: scanned 9 rows, no violations   (exit 0)
+
+# The bundled audit product passes the audit gate:
+python scripts/lint_tables.py examples/audit-report-min.md --audit
+# → ...: scanned 30 rows, no violations   (exit 0)
 
 # Measurement math works:
 python scripts/measure.py contrast "#33c192" "#ffffff"
@@ -159,6 +164,7 @@ python scripts/measure.py contrast "#33c192" "#ffffff"
 
 # The page gate runs against the positive fixture (exit 0):
 python scripts/check_page.py examples/check-page/clean.html
+# → violations: none
 
 # On a real deliverable, point it at your page instead:
 python scripts/check_page.py path/to/your-page.html
@@ -223,7 +229,7 @@ Stroke heights and corner radii are measured the same way (`measure.py text`, `m
 
 ### 2. Adjudicate — adopt, do not use, or ask
 
-An excerpt of the full table in [`examples/reference-settings/拆解表.md`](examples/reference-settings/拆解表.md):
+An excerpt of the full table in [`examples/reference-settings/teardown-table.md`](examples/reference-settings/teardown-table.md):
 
 | Element | Measured fact (grade) | Disposition |
 |---|---|---|
@@ -237,8 +243,8 @@ A reference is an object to measure, never a basis by itself. "The reference doe
 ### 3. Validate the table
 
 ```bash
-python scripts/lint_tables.py "examples/reference-settings/拆解表.md"
-# examples/reference-settings/拆解表.md: 扫描 9 行，无违规
+python scripts/lint_tables.py "examples/reference-settings/teardown-table.md"
+# examples/reference-settings/teardown-table.md: scanned 9 rows, no violations
 ```
 
 The raw JSON files are committed next to the table, so anyone can rerun the commands with the recorded box coordinates and get the same values.
@@ -250,7 +256,7 @@ The raw JSON files are committed next to the table, so anyone can rerun the comm
 | Script | Dependencies | Purpose | Exit codes |
 |---|---|---|---|
 | `scripts/measure.py` | Pillow; Playwright for `page` | Color/contrast, stroke height, radius, dominant colors, computed-style capture | JSON on stdout |
-| `scripts/lint_tables.py` | stdlib only | Column counts, banned taste/statistical words, evidence grades, control binding, empty reasons, borrowing-loop closure | `0` clean · `1` violations |
+| `scripts/lint_tables.py` | stdlib only | Column counts, banned taste/statistical words, evidence grades, control binding, empty reasons, borrowing-loop closure; `--audit` adds the audit sections, declaration, pending-item consequences and rerun commands | `0` clean · `1` violations |
 | `scripts/check_page.py` | Playwright + Chromium | Machine-checkable clauses against a rendered page/DOM | `0` pass · `1` violations · `2` page failed to load |
 
 ### `measure.py` subcommands
@@ -288,13 +294,14 @@ Usage and the rule-to-clause mapping are documented in the header docstring of `
 
 | Path | Contents |
 |---|---|
-| [`SKILL.md`](SKILL.md) | The normative process contract (Chinese) — clauses 0–5 |
-| [`SKILL.en.md`](SKILL.en.md) | English edition with aligned clause numbers |
+| [`SKILL.md`](SKILL.md) | The process contract, clauses 0-6, in the same vocabulary the scripts parse |
 | [`references/measure.md`](references/measure.md) | What each measurement command does, its error range and failure conditions |
 | [`references/output-tables.md`](references/output-tables.md) | Fixed table headers, format words, and lint rules |
+| [`references/audit-report.md`](references/audit-report.md) | The audit deliverable: required sections, four-line declaration, evidence grades, the design-language register and update items, the audit tables, the 12-dimension state-coverage minimum set, rerun method |
 | [`references/sources.md`](references/sources.md) | Provenance of every numeric clause; rows marked *self-set* await the maintainer's ruling |
 | [`references/learned.md`](references/learned.md) | Practices learned from references/reviews, each with source, scope and confidence |
 | [`examples/reference-settings/`](examples/reference-settings/) | One real, reproducible teardown with raw measurements |
+| [`examples/audit-report-min.md`](examples/audit-report-min.md) | The smallest passing audit product, the fixture for `--audit` |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to change a clause without breaking the cross-references |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history |
 
@@ -302,15 +309,15 @@ The skill reads these files **on demand** — with a reference it reads `measure
 
 ## Customizing and governance
 
-- **Tokens belong in `DESIGN.md`.** Once a project has one, the skill reads it first and treats its scales and colors as the documented source; it never starts a second design file.
+- **`DESIGN.md` is a language, not a ruler.** The skill reads it for terms and values, records deviations as update items, and asks impeccable's `document` to rewrite it; it never starts a second design file, never cites a version anchor, and never rejects a decision because the document does not mention it.
 - **Self-set numbers are honest.** Values without a standards source are marked *self-set* in `references/sources.md` and wait for your decision — the skill does not disguise invented numbers as specifications.
 - **Learned practices are not clauses.** Anything learned from a teardown or review goes into `references/learned.md` with source, scope and confidence (`measured` / `verified` / `speculative`). Speculative entries cannot serve as a basis, and nothing is promoted into `SKILL.md` unless you explicitly promote it.
-- **Changing a clause is a synchronized change.** Clause numbers are referenced by both language editions, the scripts, the references and the examples. Follow [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **Changing a clause is a synchronized change.** Clause numbers are referenced by the scripts, the references and the examples. Follow [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Limitations
 
-- The authoritative contract and the parsed table vocabulary are Chinese. The English file is a translation for readers; table linting keys off the Chinese headers and grade words.
-- `check_page.py` and `measure.py page` need a browser. Without one, the machine line of a review is skipped and the review's first line must say so (clause 1.7).
+- Table linting keys off the English headers and grade words; a renamed header silently disables its rules, so copy headers verbatim.
+- `check_page.py` and `measure.py page` need a browser. Without one, a review may not rest on a single line saying "machine check not run": it must name the unrun rules, give substitute evidence, and give a rerun command with a pass condition (clauses 1.7, 1.11).
 - Pixel measurements have real error bands (for example radius `±3 px`, squircle underestimation); the skill requires those bands and grades to be written down.
 - Many clauses — walkthrough quality, reason traceability, the alternate track, adaptation reasoning — are enforced by the agent, not by the checker. The scripts are a floor, not the whole contract.
 - This is a **process and evidence protocol**, not a component library or a visual style kit. It works with whatever stack and visual direction your project already has.
@@ -319,7 +326,7 @@ The skill reads these files **on demand** — with a reference it reads `measure
 
 This skill stands on research into other strong agent-skill repositories; only individual mechanisms were adapted, and the process contract (walkthrough, reason tracing, graded teardown, the borrowing loop, the `DESIGN.md`/`reports/` split) is original.
 
-- **[impeccable](https://github.com/pbakaus/impeccable)** by Paul Bakaus — the machine-checkable subset of its refuse list (enforced as C9), the two-independent-lines review design (clause 1.7), and the copy principle that controls name their action. See [`NOTICE`](NOTICE).
+- **[impeccable](https://github.com/pbakaus/impeccable)** by Paul Bakaus — the machine-checkable subset of its refuse list (enforced as C9), the two-independent-lines review design (clause 1.7), and the copy principle that controls name their action. Section 6 is the explicit handoff contract with it: impeccable owns review and polish plus the three document commands — `init` (PRODUCT.md), `extract` (tokens and components), `document` (DESIGN.md) — with one trigger, input and output each; the section also fixes the call order, the artifacts that cross over, and a precedence ladder in which product facts beat any document. See [`NOTICE`](NOTICE).
 - **[anydesign](https://github.com/uxKero/anydesign)** — evidence-first extraction with explicit confidence markers and "insufficient information" over invented tokens.
 - **[UI Skill Lab](https://github.com/Jason904/ui-skill-lab)** — source-strictness rules, rejected-assumptions lists, and bounding-box evidence for visual claims.
 - **[REA](https://github.com/morluto/rea)** — reporting evidence together with the limits of what was examined.

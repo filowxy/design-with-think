@@ -1,9 +1,9 @@
-# 参照设置页拆解
+# Reference settings page - reproduction note
 
-本目录是一次完整拆解的落盘，按 2.5 至 2.17 的流程复现。
+This directory is a complete teardown written to disk, following the process of 2.5 to 2.17.
 
-- `reference.html`：参照物源文件，浏览器可直接打开；`reference.png` 是它 775×922 的截图。
-- `colors.json` / `text.json` / `radius.json` / `contrast.json` / `dominant.json`：`scripts/measure.py` 的原始输出，命令与框坐标见 `拆解表.md` 各行。
-- `拆解表.md`：按 2.6 六列整理的拆解表，处置=采用／不用／待问，度量等级逐值标注。
+- `reference.html`: the reference source file, openable in a browser; `reference.png` is its 775x922 screenshot.
+- `colors.json` / `text.json` / `radius.json` / `contrast.json` / `dominant.json`: raw `scripts/measure.py` output; the commands and box coordinates are in the rows of `teardown-table.md`.
+- `teardown-table.md`: the six-column teardown table from 2.6, disposition = adopt / do not use / ask, with a measurement grade on every value.
 
-复现：对 `reference.png` 按 `拆解表.md` 的框坐标重跑 `scripts/measure.py` 各子命令，应得到同值；两版不一致处记入待复核。
+Reproduce: rerun the `scripts/measure.py` subcommands on `reference.png` with the box coordinates from `teardown-table.md` and the values should match; any disagreement goes into the recheck list.

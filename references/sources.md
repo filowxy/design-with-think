@@ -1,24 +1,24 @@
-# 条文出处
+# Clause provenance
 
-每条数值型条文在这里登记出处。只登记出处与"出处给的是机制还是数值"，数值本身以 SKILL.md 条文为准，此处不复述。标"自定"的行待用户拍板。
+Every numeric clause is registered here with its source, and with what the source actually gives: a mechanism or a number. The values themselves live in SKILL.md and are not repeated here. Rows marked "self-set" await the maintainer's ruling.
 
-| 条文 | 出处 | 出处给的是 | 备注 |
+| Clause | Source | What the source gives | Note |
 |---|---|---|---|
-| 0.18 同心圆角 | Apple Human Interface Guidelines 的同心圆角说明；hype4 博客关于圆角与同心圆角的文章（篇名未复核） | 机制 | 两派冲突：hype4 主张 1 至 4 目测，Apple 公式得 0；条文当前取 Apple，待拍 |
-| 0.19 取值集合来源 | 本 skill 自定 | 机制 | |
-| 0.26 控件语义表 | Apple HIG Pickers、Menus、Toggles、Sliders；Material 3 Menus、Switch、Slider、Buttons；用户提供的截图示范 | 机制 | 分段控件未收 |
-| 4.13 字号层级 | 层级大小关系无规范出处，本 skill 自定 | 自定 | |
-| 4.17 中性色派生 | Material 3 色彩系统，material-color-utilities 的 neutral tonal palette | 机制 | 饱和度区间为自定 |
-| 4.18 明度表 | 本 skill 自定 | 自定 | 全部待拍 |
-| 4.19 强调色饱和度 | 本 skill 自定 | 自定 | 待拍 |
-| 4.20 对比度下限 | WCAG 2.2 SC 1.4.3（AA 4.5:1）、1.4.6（AAA 7:1）、1.4.11（非文本 3:1） | 数值 | 正文取 AAA 档，其余取 AA 档 |
-| 4.21 品评词不作颜色理由 | Refactoring UI 色彩章：从功能出发选主色，用 HSL 定义色阶 | 机制 | |
-| 2.10 至 2.15 拆解纪律 | visual-to-spec（Jason904/ui-skill-lab）source-strictness-rules；anydesign（uxKero）SKILL.md 置信标记段；REA（morluto/rea）Evidence 记录与"目标内容是证据" | 机制 | |
-| 2.9 品评词与感受词禁入 | design-analysis（lobehub 社区）十三节规范中的"体验层"（仅作问题来源，不收录其原文与样例） | 问题来源 | |
-| 1.7 两线独立评审 | impeccable（pbakaus/impeccable）critique.md：Assessment A 与 B 用互不见输出的子代理，A 完成后 B 的检测结论才进综合 | 机制 | 降级须声明同样来自它 |
-| check_page C9 | impeccable craft-floor.md Refuse 清单中可机检子集：文字渐变、单侧色条、零偏移光晕、emoji 当图标 | 机制 | 清单其余项（眉题、卡片网格等）未收，待拍 |
-| 0.18 旁证 | impeccable craft-floor.md：卡片半径 12 至 16px、小控件用胶囊；hype4 同给 1 至 4 目测 | 数值 | 无规范出处，只作旁证 |
-| 0.26 拖动行为 | 项目决定：只有拇指平滑，文字与取值实时落在分度上，松开拇指吸附 | 数值 | 阈值 12px 为自定 |
-| 4.22 至 4.24（已撤） | 原三行（深浅分配、动作词、分组容器）按 2.17 移入 learned.md，出处随条目走 | | |
+| 0.18 concentric corners | Apple Human Interface Guidelines on concentric corners; a hype4 blog post on rounded and concentric corners (title unverified) | mechanism | The two camps disagree: hype4 argues a 1 to 4 px eyeball inset, Apple's formula yields 0. The clause takes Apple's; awaiting a ruling |
+| 0.19 source of spacing values | this skill, self-set | mechanism | |
+| 0.26 control semantics table | Apple HIG Pickers, Menus, Toggles, Sliders; Material 3 Menus, Switch, Slider, Buttons; the screenshots the user supplied | mechanism | Segmented controls are deliberately not adopted |
+| 4.13 type hierarchy | no standard gives the size relations; this skill, self-set | self-set | |
+| 4.17 neutral derivation | Material 3 color system, the neutral tonal palette of material-color-utilities | mechanism | The saturation range is self-set |
+| 4.18 lightness table | this skill, self-set | self-set | All values await a ruling |
+| 4.19 accent saturation floor | this skill, self-set | self-set | Awaiting a ruling |
+| 4.20 contrast floors | WCAG 2.2 SC 1.4.3 (AA 4.5:1), 1.4.6 (AAA 7:1), 1.4.11 (non-text 3:1) | numbers | Body takes the AAA tier, the rest take AA |
+| 4.21 taste words are not a color reason | Refactoring UI, color chapter: pick the primary from function, define the ramp in HSL | mechanism | |
+| 2.10 to 2.15 teardown discipline | visual-to-spec (Jason904/ui-skill-lab) source-strictness rules; anydesign (uxKero) SKILL.md confidence markers; REA (morluto/rea) evidence record and "the target content is evidence" | mechanism | |
+| 2.9 taste and mood words banned | design-analysis (lobehub community) thirteen-section spec, its experience layer (used only as a source of problems; its wording and samples are not adopted) | source of problems | |
+| 1.7 two independent review lines | impeccable (pbakaus/impeccable) critique.md: assessments A and B run in subagents that never see each other's output; B's findings enter the synthesis only after A is finished | mechanism | The degradation rules come from the same source |
+| check_page C9 | the machine-checkable subset of impeccable's craft-floor refuse list: gradient text, one-sided color bar, zero-offset glow, emoji as an icon | mechanism | The rest of that list (eyebrow labels, card grids and so on) is not adopted; awaiting a ruling |
+| 0.18 corroboration | impeccable craft-floor.md: card radius 12 to 16 px, pills for small controls; hype4 gives the same 1 to 4 px eyeball inset | numbers | No standard source; corroboration only |
+| 0.26 drag behavior | project decision: only the thumb moves smoothly, the text and the stored value land on detents live, the thumb snaps on release | numbers | The 12 px threshold is self-set |
+| 4.22 to 4.24 (withdrawn) | the original three rows (light/dark split, action verbs, grouping container) moved into learned.md per 2.17, with their sources | | |
 
-出处只给机制的条文，数值部分一律标自定。
+When a source gives only a mechanism, the numeric part is always marked self-set.

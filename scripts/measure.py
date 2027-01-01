@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-measure.py — 参照物度量脚本（skill 2.10 的二等与一等来源）
+measure.py - reference measurement script (SKILL.md 2.10 grades one and two)
 
-每个子命令输出 JSON，值带 level 字段：1=计算样式（page），2=脚本量像素（其余）。
-坐标以图像左上为原点，单位像素。
+Each subcommand prints JSON; every value carries a `level` field: 1 = computed style (page), 2 = pixels measured by script (the rest).
+Coordinates use the image's top-left as origin, in pixels.
 
-用法：
-  python3 measure.py colors  IMG x,y,w,h [x,y,w,h ...]      # 每个框：底色(众数)、最亮像素(文字色)、两者对比度
-  python3 measure.py colors  IMG --dominant 10               # 全图主色 top-N（中位切分量化，带面积占比）
-  python3 measure.py text    IMG x,y,w,h [x,y,w,h ...]      # 每个框：笔画高、宽（阈值 --thr，默认 0.08；低对比文字用小值）
-  python3 measure.py radius  IMG x,y,w,h [--tol 12]         # 框内底色=众数，沿顶边逐行找最左同色像素，得圆角半径
-  python3 measure.py contrast "#1a1b1d #d1d3db" [...]        # 两两一组，WCAG 对比度与 AA/AAA 判定
-  python3 measure.py page    URL [--selector ".settings"] [--out dir]  # 计算样式摘要（playwright），可截图
-依赖：colors/text/radius 需 Pillow；page 需 playwright。
+Usage:
+  python3 measure.py colors  IMG x,y,w,h [x,y,w,h ...]      # per box: background (mode), farthest pixel (text color), contrast
+  python3 measure.py colors  IMG --dominant 10               # whole-image top-N colors (median cut, with area share)
+  python3 measure.py text    IMG x,y,w,h [x,y,w,h ...]      # per box: stroke height and width (threshold --thr, default 0.08; use a small value on low-contrast text)
+  python3 measure.py radius  IMG x,y,w,h [--tol 12]         # box fill = mode; scan rows down from the top edge for the leftmost same-color pixel; yields the corner radius
+  python3 measure.py contrast "#1a1b1d #d1d3db" [...]        # pairs in order: WCAG contrast plus AA/AAA verdicts
+  python3 measure.py page    URL [--selector ".settings"] [--out dir]  # computed-style summary (playwright), optional screenshot
+Dependencies: colors/text/radius need Pillow; page needs playwright.
 """
 import argparse, colorsys, json, os, sys
 from collections import Counter
@@ -51,11 +51,11 @@ def crop(im, b):
     x, y, w, h = b; return im.crop((x, y, x + w, y + h))
 
 def cmd_colors(a):
-    im = load(a.image); out = {"level": 2, "method": "PIL 众数取底色；离底色亮度最远的像素取文字色", "image": a.image, "size": im.size, "boxes": []}
+    im = load(a.image); out = {"level": 2, "method": "PIL: background = box mode; text color = the pixel farthest in luminance from the background", "image": a.image, "size": im.size, "boxes": []}
     for b in boxes(a.boxes):
         px = list(crop(im, b).getdata())
         bg = Counter(px).most_common(1)[0][0]; L0 = lum(bg)
-        fg = max(px, key=lambda p: abs(lum(p) - L0))   # 离底色最远的像素=文字色（深浅主题通用）
+        fg = max(px, key=lambda p: abs(lum(p) - L0))   # farthest pixel from the background = text color (works for light and dark themes)
         out["boxes"].append({"box": b, "bg": hx(bg), "bg_hsl": hsl(bg), "fg": hx(fg), "fg_hsl": hsl(fg), "contrast": round(contrast(fg, bg), 2)})
     if a.dominant:
         q = im.resize((400, int(400 * im.size[1] / im.size[0]))).quantize(colors=a.dominant)
@@ -64,7 +64,7 @@ def cmd_colors(a):
     print(json.dumps(out, ensure_ascii=False))
 
 def cmd_text(a):
-    im = load(a.image); out = {"level": 2, "method": "行/列扫描：与底色亮度差 > thr 的像素算笔画", "thr": a.thr, "boxes": []}
+    im = load(a.image); out = {"level": 2, "method": "row/column scan: pixels whose luminance differs from the background by more than thr count as ink", "thr": a.thr, "boxes": []}
     for b in boxes(a.boxes):
         px = crop(im, b); w, h = px.size
         bg = Counter(px.getdata()).most_common(1)[0][0]; L = lum(bg)
@@ -74,7 +74,7 @@ def cmd_text(a):
         if rows and cols:
             r.update(top=rows[0] + b[1], bottom=rows[-1] + b[1], stroke_h=rows[-1] - rows[0] + 1, left=cols[0] + b[0], right=cols[-1] + b[0], ink_w=cols[-1] - cols[0] + 1)
         else:
-            r.update(stroke_h=None, note="未检出笔画：框内无与底色差超阈值的像素，查坐标或 --thr")
+            r.update(stroke_h=None, note="no ink found: nothing in the box differs from the background by more than thr; check the coordinates or --thr")
         out["boxes"].append(r)
     print(json.dumps(out, ensure_ascii=False))
 
@@ -90,14 +90,14 @@ def cmd_radius(a):
             if not xs: break
             edges.append(xs[0])
         if len(edges) < 3:
-            out["boxes"].append({"box": b, "fill": hx(fill), "radius": None, "note": "顶边未检出填充色，查坐标"}); continue
+            out["boxes"].append({"box": b, "fill": hx(fill), "radius": None, "note": "no fill color found on the top edge; check the coordinates"}); continue
         base = min(edges); insets = [e - base for e in edges]
-        r = sorted(insets[:3])[1]   # 顶三行内缩的中位数，抗锯齿噪声下误差约 ±3
+        r = sorted(insets[:3])[1]   # median of the inset over the top three rows; about +-3 under anti-aliasing noise
         out["boxes"].append({"box": b, "fill": hx(fill), "fill_hsl": hsl(fill), "left_edge": base, "top_edge": y, "radius": r, "radius_err": "±3", "inset_rows": insets[:20]})
     print(json.dumps(out, ensure_ascii=False))
 
 def cmd_contrast(a):
-    out = {"level": 2, "method": "WCAG 相对亮度", "pairs": []}
+    out = {"level": 2, "method": "WCAG relative luminance", "pairs": []}
     for i in range(0, len(a.pairs) - 1, 2):
         A, B = parse_hex(a.pairs[i]), parse_hex(a.pairs[i + 1]); r = contrast(A, B)
         out["pairs"].append({"fg": a.pairs[i], "bg": a.pairs[i + 1], "contrast": round(r, 2), "text_AA_4.5": r >= 4.5, "text_AAA_7": r >= 7, "nontext_3": r >= 3})
@@ -125,7 +125,7 @@ def cmd_page(a):
         async with async_playwright() as p:
             b = await p.chromium.launch(**launch_kwargs()); pg = await b.new_page(viewport={"width": 1440, "height": 900})
             await pg.goto(a.url, wait_until="load", timeout=45000); await pg.wait_for_timeout(1500)
-            out = {"level": 1, "method": "computed style（Chromium 1440×900，load 后 1.5s）", "url": a.url, "elements": []}
+            out = {"level": 1, "method": "computed style (Chromium 1440x900, 1.5s after load)", "url": a.url, "elements": []}
             for sel in (a.selector.split(",") if a.selector else SEL_DEFAULT):
                 loc = pg.locator(sel).first
                 if not await loc.count(): continue
@@ -151,4 +151,4 @@ def main():
 if __name__ == "__main__":
     try: main()
     except ModuleNotFoundError as e:
-        sys.exit("缺依赖：{}。Pillow：pip install Pillow；playwright：pip install playwright && playwright install chromium".format(e.name))
+        sys.exit("missing dependency: {}. Pillow: pip install Pillow; playwright: pip install playwright && playwright install chromium".format(e.name))
