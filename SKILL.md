@@ -2,7 +2,7 @@
 name: design-with-think
 version: 0.3.0
 license: Apache-2.0
-description: UI design process protocol. Establish the user's task and the product's idea first, walk the flow as that user once, make every design decision carry a reason traceable to those three, and only then produce the interface. Use when: generating or changing an interface, page, component, layout, interaction, motion, visual hierarchy or navigation; when the user asks to design, redesign or review an interface, or asks how an interface should be designed, where a button goes, or whether to add guidance or motion; when judging whether an existing UI's design holds.
+description: "UI design process protocol. Establish the user's task and the product's idea first, walk the flow as that user once, make every design decision carry a reason traceable to those three, and only then produce the interface. Use when: generating or changing an interface, page, component, layout, interaction, motion, visual hierarchy or navigation; when the user asks to design, redesign or review an interface, or asks how an interface should be designed, where a button goes, or whether to add guidance or motion; when judging whether an existing UI's design holds."
 ---
 
 # design-with-think
